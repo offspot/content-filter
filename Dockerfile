@@ -5,7 +5,7 @@ ENV VIRTUAL_ENV=/usr/local/env
 ENV ASSETS_PATH=/assets
 
 RUN \
-    apk add --no-cache dumb-init \
+    apk add --no-cache dumb-init curl \
     # python dependencies
     && python3 -m venv $VIRTUAL_ENV \
     && $VIRTUAL_ENV/bin/pip3 install --no-cache-dir -U pip
@@ -64,5 +64,6 @@ ENV APP_MODULE "contentfilter.main:app"
 # DONT CHANGE: important as the Database is just a list
 ENV MAX_WORKERS 1
 
+HEALTHCHECK --interval=5s --timeout=2s --start-period=5s --start-interval=2s --retries=3 CMD ["curl", "-f", "http://localhost/healthz"]
 ENTRYPOINT ["/usr/bin/dumb-init", "--", "/usr/local/bin/entrypoint"]
 CMD ["/usr/local/env/bin/fastapi","run", "--port", "80", "--entrypoint", "contentfilter.main:app"]

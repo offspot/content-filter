@@ -9,6 +9,18 @@ logger = logging.getLogger("cf")
 yesno = ("Y", "1", "yes", "on")
 
 
+class EndpointFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return (
+            record.args  # type: ignore
+            and len(record.args) >= 3  # noqa: PLR2004
+            and record.args[2] != "/healthz"  # type: ignore
+        )
+
+
+logging.getLogger("uvicorn.access").addFilter(EndpointFilter())
+
+
 class ReverseProxyType(Enum):
     CADDY_LIVE = "caddy_live"
     CADDY_JSON = "caddy_json"

@@ -1,10 +1,8 @@
-import gettext
 import http
 import secrets
 import typing
 import urllib.parse
 import uuid
-from pathlib import Path
 from typing import Annotated
 
 import jinja2
@@ -25,6 +23,7 @@ from fastapi.responses import (
     JSONResponse,
     PlainTextResponse,
     RedirectResponse,
+    Response,
 )
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
@@ -231,6 +230,11 @@ async def root(request: Request, username: str = AuthDependency):
         "list.html",
         {"request": request, "page": "home", "urls": database, "username": username},
     )
+
+
+@webapp.get("/healthz", response_class=Response, name="healthz")
+async def heath_check(request: Request) -> Response:
+    return Response("OK")
 
 
 @webapp.get("/logout", name="logout")
