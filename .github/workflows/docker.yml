@@ -10,21 +10,16 @@ on:
 jobs:
   build-and-push:
     name: Deploy Docker Image
-    runs-on: ubuntu-26.04
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build and push
-        uses: openzim/docker-publish-action@v10
-        with:
-          image-name: offspot/content-filter
-          on-master: dev
-          tag-pattern: /^([0-9.]+)$/
-          latest-on-tag: true
-          restrict-to: offspot/content-filter
-          registries: ghcr.io
-          credentials:
-            GHCRIO_USERNAME=${{ secrets.GHCR_USERNAME }}
-            GHCRIO_TOKEN=${{ secrets.GHCR_TOKEN }}
-          platforms: |
-            linux/amd64
-            linux/arm64
+    if: github.repository == 'offspot/content-filter'
+    uses: openzim/overview/.github/workflows/docker-publish.yaml@v1
+    with:
+      image-name: offspot/content-filter
+      platforms: |
+        linux/amd64
+        linux/arm64
+      on-main: dev
+      tag-pattern: /^([0-9.]+)$/
+      latest-on-tag: true
+    secrets:
+      ghcr_username: ${{ secrets.GHCR_USERNAME }}
+      ghcr_token: ${{ secrets.GHCR_TOKEN }}
